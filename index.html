@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vasantham Auto Finance</title>
+<style>
+:root{--navy:#12324b;--gold:#e4b64d;--bg:#f4f6f8;--ink:#172b3a;--muted:#667785;--line:#dce3e8}
+*{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;color:var(--gold)}.brand small{display:block;font-size:10px;letter-spacing:2px;color:#d9e5ec;margin-top:4px}
+main{max-width:1150px;margin:auto;padding:20px}.toolbar,.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+button{border:0;border-radius:7px;padding:10px 14px;background:var(--navy);color:white;cursor:pointer;font-weight:600}
+button.gold{background:var(--gold);color:#182d3d}button.light{background:white;color:var(--navy);border:1px solid var(--line)}
+input,select{padding:10px;border:1px solid var(--line);border-radius:7px;background:white;width:100%;min-width:0}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}.nav button{background:#e3eaf0;color:var(--navy)}.nav button.active{background:var(--navy);color:white}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0}.card,.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:16px}
+.metric{font-size:24px;font-weight:800;margin-top:8px}.muted{font-size:12px;color:var(--muted)}
+.panel{margin:13px 0;overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.hidden{display:none!important}
+.notice{background:#fff6df;border:1px solid #f0d58e;color:#634c15;border-radius:8px;padding:12px;font-size:13px;margin:12px 0}
+.modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:15px}.modalbox{background:white;border-radius:12px;padding:20px;width:min(500px,100%);max-height:90vh;overflow:auto}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}main{padding:12px}.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand">VASANTHAM <small>AUTO FINANCE</small></div><div class="toolbar"><select id="language" style="width:auto"><option value="both">தமிழ் + English</option><option value="en">English</option><option value="ta">தமிழ்</option></select><span id="roleLabel">Admin View</span></div></header>
+<main>
+<div class="notice"><b>Prototype notice:</b> This version stores demo data in this browser only. Do not enter real customer financial or identity information until secure server login, database, backups and access controls are configured.</div>
+<div class="nav">
+<button class="active" data-tab="dashboard">Dashboard / முகப்பு</button><button data-tab="customers">Customers / வாடிக்கையாளர்கள்</button><button data-tab="loans">Loans / கடன்கள்</button><button data-tab="payments">Collections / வசூல்</button><button data-tab="staff">Staff / பணியாளர்கள்</button><button data-tab="reports">Reports / அறிக்கைகள்</button>
+</div>
+<section id="dashboard">
+<div class="actions"><button class="gold" data-form="customer">+ Add Customer</button><button data-form="loan">+ New Loan</button><button class="light" data-form="payment">+ Collect EMI</button></div>
+<div class="cards">
+<div class="card"><div class="muted">Customers / வாடிக்கையாளர்கள்</div><div class="metric" id="mCustomers">0</div></div>
+<div class="card"><div class="muted">Active Loans / செயலில் உள்ள கடன்கள்</div><div class="metric" id="mLoans">0</div></div>
+<div class="card"><div class="muted">Loan Principal / கடன் தொகை</div><div class="metric" id="mPrincipal">₹0</div></div>
+<div class="card"><div class="muted">Collected / வசூல்</div><div class="metric" id="mCollected">₹0</div></div>
+</div>
+<div class="cards" style="grid-template-columns:repeat(2,1fr)">
+<div class="card"><div class="muted">Outstanding Principal / நிலுவை அசல்</div><div class="metric" id="mOutstanding">₹0</div></div>
+<div class="card"><div class="muted">Today's Collection / இன்றைய வசூல்</div><div class="metric" id="mToday">₹0</div></div>
+</div>
+<div class="panel"><b>Recent Collections / சமீபத்திய வசூல்</b><div id="recent" style="margin-top:12px"></div></div>
+</section>
+<section id="customers" class="hidden"><div class="toolbar"><input id="searchCustomers" placeholder="Search customer..." style="max-width:330px"><button class="gold" data-form="customer">+ Add Customer</button></div><div class="panel"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Address</th></tr></thead><tbody id="customerRows"></tbody></table></div></section>
+<section id="loans" class="hidden"><div class="toolbar"><input id="searchLoans" placeholder="Search loan/customer..." style="max-width:330px"><button class="gold" data-form="loan">+ New Loan</button></div><div class="panel"><table><thead><tr><th>Loan ID</th><th>Customer</th><th>Vehicle</th><th>Principal</th><th>Monthly EMI</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody id="loanRows"></tbody></table></div></section>
+<section id="payments" class="hidden"><div class="toolbar"><button class="gold" data-form="payment">+ Collect Payment</button><button class="light" id="downloadCsv">Download CSV</button></div><div class="panel"><table><thead><tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Loan</th><th>Amount</th><th>Method</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section>
+<section id="staff" class="hidden"><div class="toolbar"><button class="gold" data-form="staff">+ Add Staff</button><span class="muted">Staff directory (prototype)</span></div><div class="panel"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Role</th></tr></thead><tbody id="staffRows"></tbody></table></div></section>
+<section id="reports" class="hidden"><div class="panel"><h3>Finance Summary / நிதி அறிக்கை</h3><p id="reportSummary"></p><button id="reportCsv">Export Collections CSV</button></div></section>
+</main>
+<div id="modal" class="modal hidden"><div class="modalbox"><div class="toolbar" style="justify-content:space-between"><b id="modalTitle">Add</b><button class="light" id="close">Close ✕</button></div><form id="form"><div id="fields" class="grid"></div><div class="actions" style="margin-top:18px"><button class="gold" type="submit">Save / சேமிக்க</button><button class="light" type="button" id="cancel">Cancel</button></div></form></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10), fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+let db={customers:[],loans:[],payments:[],staff:[{id:'S001',name:'Admin',phone:'',role:'Administrator'}]}, formType='';
+try{const v=JSON.parse(localStorage.getItem('vasanthamFinanceDemo'));if(v)db=v}catch(e){}
+const save=()=>localStorage.setItem('vasanthamFinanceDemo',JSON.stringify(db));
+const person=id=>db.customers.find(x=>x.id===id)?.name||id;
+const id=(arr,prefix)=>prefix+String(arr.length+1).padStart(3,'0');
+function render(){
+$('mCustomers').textContent=db.customers.length;$('mLoans').textContent=db.loans.filter(x=>x.status==='Active').length;
+$('mPrincipal').textContent=fmt(db.loans.reduce((s,x)=>s+x.principal,0));
+$('mCollected').textContent=fmt(db.payments.reduce((s,x)=>s+x.amount,0));
+$('mOutstanding').textContent=fmt(db.loans.reduce((s,x)=>s+Math.max(0,x.principal-x.paid),0));
+$('mToday').textContent=fmt(db.payments.filter(x=>x.date===today()).reduce((s,x)=>s+x.amount,0));
+$('recent').innerHTML=db.payments.slice().reverse().slice(0,6).map(p=>`<p>${person(p.customer)} · ${p.date} <b style="float:right">${fmt(p.amount)}</b></p>`).join('')||'<span class="muted">No payments yet / இதுவரை வசூல் இல்லை</span>';
+$('customerRows').innerHTML=db.customers.map(c=>`<tr><td>${c.id}</td><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.address)}</td></tr>`).join('');
+$('loanRows').innerHTML=db.loans.map(l=>`<tr><td>${l.id}</td><td>${person(l.customer)}</td><td>${esc(l.vehicle)}</td><td>${fmt(l.principal)}</td><td>${fmt(l.emi)}</td><td>${fmt(l.paid)}</td><td>${fmt(Math.max(0,l.principal-l.paid))}</td><td>${l.status}</td></tr>`).join('');
+$('paymentRows').innerHTML=db.payments.slice().reverse().map(p=>`<tr><td>${p.id}</td><td>${p.date}</td><td>${person(p.customer)}</td><td>${p.loan}</td><td>${fmt(p.amount)}</td><td>${p.method}</td></tr>`).join('');
+$('staffRows').innerHTML=db.staff.map(s=>`<tr><td>${s.id}</td><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.role)}</td></tr>`).join('');
+$('reportSummary').textContent=`Customers: ${db.customers.length} | Loans: ${db.loans.length} | Payments: ${db.payments.length} | Total collected: ${fmt(db.payments.reduce((s,p)=>s+p.amount,0))}`;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tab(name){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function input(label,name,type='text',required=true){return `<div><label>${label}</label><input name="${name}" type="${type}" ${required?'required':''} ${type==='number'?'min="0.01" step="0.01"':''}></div>`}
+function select(label,name,options){return `<div><label>${label}</label><select name="${name}" required>${options.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></div>`}
+function openForm(type){formType=type;let html='',title='';
+if(type==='customer'){title='Add Customer / வாடிக்கையாளர்';html=input('Full Name / பெயர்','name')+input('Phone / தொலைபேசி','phone','tel')+input('Address / முகவரி','address')}
+if(type==='loan'){if(!db.customers.length)return alert('Please add a customer first.');title='New Vehicle Loan / புதிய கடன்';html=select('Customer','customer',db.customers.map(c=>[c.id,c.name]))+select('Vehicle Type / வாகனம்','vehicle',[['Two Wheeler','Two Wheeler'],['Three Wheeler','Three Wheeler'],['Car','Car'],['Commercial','Commercial']])+input('Principal Amount / கடன் தொகை','principal','number')+input('Monthly EMI / மாத தவணை','emi','number')+input('Tenure (months) / மாதங்கள்','months','number')}
+if(type==='payment'){if(!db.loans.length)return alert('Please create a loan first.');title='Collect EMI / தவணை வசூல்';html=select('Loan','loan',db.loans.filter(l=>l.status==='Active').map(l=>[l.id,l.id+' – '+person(l.customer)]))+input('Amount / தொகை','amount','number')+input('Date / தேதி','date','date')+select('Payment Method / முறை',[ 'method'],[['Cash','Cash'],['UPI','UPI'],['Bank Transfer','Bank Transfer'],['Cheque','Cheque']]);}
+if(type==='staff'){title='Add Staff / பணியாளர்';html=input('Staff Name / பெயர்','name')+input('Phone / தொலைபேசி','phone','tel')+select('Role','role',[['Staff','Staff'],['Collection Agent','Collection Agent'],['Manager','Manager']])}
+$('modalTitle').textContent=title;$('fields').innerHTML=html;if(type==='payment')$('fields').querySelector('[name=date]').value=today();$('modal').classList.remove('hidden')}
+document.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>openForm(b.dataset.form));
+$('close').onclick=$('cancel').onclick=()=>$('modal').classList.add('hidden');
+$('form').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+if(formType==='customer')db.customers.push({id:id(db.customers,'C'),...f});
+if(formType==='loan')db.loans.push({id:id(db.loans,'L'),...f,principal:+f.principal,emi:+f.emi,months:+f.months,paid:0,status:'Active'});
+if(formType==='payment'){const l=db.loans.find(x=>x.id===f.loan);if(!l)return;if(+f.amount<=0)return alert('Enter a valid amount');db.payments.push({id:id(db.payments,'R'),customer:l.customer,...f,amount:+f.amount});l.paid+=+f.amount;if(l.paid>=l.principal)l.status='Paid'}
+if(formType==='staff')db.staff.push({id:id(db.staff,'S'),...f});
+save();render();$('modal').classList.add('hidden');e.target.reset();};
+function csv(){const rows=[['Receipt','Date','Customer','Loan','Amount','Method'],...db.payments.map(p=>[p.id,p.date,person(p.customer),p.loan,p.amount,p.method])];const data=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download='vasantham-collections.csv';a.click();URL.revokeObjectURL(a.href)}
+$('downloadCsv').onclick=$('reportCsv').onclick=csv;
+$('searchCustomers').oninput=e=>filter('customerRows',e.target.value);$('searchLoans').oninput=e=>filter('loanRows',e.target.value);
+function filter(id,q){document.querySelectorAll('#'+id+' tr').forEach(r=>r.classList.toggle('hidden',!r.textContent.toLowerCase().includes(q.toLowerCase())))}
+$('language').onchange=e=>{$('roleLabel').textContent=e.target.value==='ta'?'நிர்வாகி பார்வை':'Admin View';};
+render();
+})();
+</script></body></html>
